@@ -61,8 +61,10 @@ function toRow(e) {
 export default function StockRegister() {
   const { user } = useAuth()
   const [url, setUrl] = useUrlFilters({ facility: '', vaccine: '', from: '', to: '', type: '' })
-  // A UC Supervisor picks one of their UC's facilities (Round 49); the facility roles always get their own.
+  // A UC Supervisor picks one of their UC's facilities (Round 49), the Super Admin and Observer any facility;
+  // the facility roles always get their own.
   const isUc = user.role === 'uc_supervisor'
+  const picksFacility = isUc || user.role === 'super_admin' || user.role === 'observer'
   const [page, setPage] = useState(1)
   // cursors[i] is the `before` value that loads page i + 1; only pages already reached are known.
   const [cursors, setCursors] = useState([null])
@@ -72,12 +74,12 @@ export default function StockRegister() {
     setCursors([null])
   }
 
-  const facQ = useQuery({ queryKey: ['facilities'], queryFn: getFacilities, enabled: isUc })
+  const facQ = useQuery({ queryKey: ['facilities'], queryFn: getFacilities, enabled: picksFacility })
   const facilities = useMemo(() => (facQ.data?.facilities ?? [])
     .filter((f) => f.isActive !== false)
     .sort((a, b) => a.name.localeCompare(b.name)), [facQ.data])
-  const facilityId = isUc ? (url.facility || (facilities.length === 1 ? facilities[0].id : '')) : undefined
-  const needsFacility = isUc && !facilityId
+  const facilityId = picksFacility ? (url.facility || (facilities.length === 1 ? facilities[0].id : '')) : undefined
+  const needsFacility = picksFacility && !facilityId
 
   const params = { facilityId, vaccineId: url.vaccine, from: url.from, to: url.to, kind: TYPE_FILTERS.find((t) => t.value === url.type)?.kind }
   const before = cursors[page - 1]
@@ -138,7 +140,7 @@ export default function StockRegister() {
   ]
 
   const hasFilters = !!(url.vaccine || url.from || url.to || url.type)
-  const isLoading  = loadingVaccines || (isUc && facQ.isLoading) || (!needsFacility && regQ.isLoading)
+  const isLoading  = loadingVaccines || (picksFacility && facQ.isLoading) || (!needsFacility && regQ.isLoading)
   const facilityName = facilities.find((f) => f.id === facilityId)?.name
 
   return (
@@ -152,13 +154,13 @@ export default function StockRegister() {
       </div>
 
       <div className="flex flex-wrap items-end gap-x-3 gap-y-3 mb-4">
-        {isUc && (
+        {picksFacility && (
           <div className="w-full sm:w-64">
             <Select
               id="facility-select"
               label="Facility"
               placeholder="Choose a facility"
-              options={facilities.map((f) => ({ value: f.id, label: f.name }))}
+              options={facilities.map((f) => ({ value: f.id, label: isUc || !f.ucName ? f.name : `${f.name} · ${f.ucName}` }))}
               value={facilityId}
               onChange={(e) => set({ facility: e.target.value })}
               disabled={facQ.isLoading}
@@ -197,7 +199,7 @@ export default function StockRegister() {
       ) : needsFacility && !facQ.isLoading ? (
         facilities.length
           ? <EmptyState framed icon={Building2} title="Choose a facility" message="Pick a facility above to see its stock register." />
-          : <EmptyState framed icon={Building2} title="No active facilities" message="Your union councils have no active facilities." />
+          : <EmptyState framed icon={Building2} title="No active facilities" message={isUc ? 'Your union councils have no active facilities.' : 'There are no active facilities.'} />
       ) : regQ.isError ? (
         <ErrorState title="Couldn't load the register" error={regQ.error} onRetry={regQ.refetch} />
       ) : isLoading ? (

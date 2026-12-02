@@ -33,7 +33,14 @@ const ADMIN_GROUPS = [
       { to: '/super-admin/users',    label: 'Users',    icon: Users },
     ],
   },
-  records('/super-admin'),
+  {
+    label: 'Records',
+    items: [
+      { to: '/super-admin/stock-requests', label: 'Stock Requests', icon: Truck },
+      { to: '/super-admin/stock-register', label: 'Stock Register', icon: BookOpen },
+      ...records('/super-admin').items,
+    ],
+  },
 ]
 
 export const NAV = {

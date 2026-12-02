@@ -86,6 +86,7 @@ const gridCard = (v) => {
 export default function FacilityDetail() {
   const { id } = useParams()
   const { user } = useAuth()
+  const isAdmin = user?.role === 'super_admin' || user?.role === 'observer'
   const navigate = useNavigate()
   const [statusFilter, setStatusFilter] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -128,8 +129,11 @@ export default function FacilityDetail() {
             title={facility.name}
             subtitle={`${facility.districtName} District${facility.facilitySupervisorName ? ` · ${facility.facilitySupervisorName}` : ''}`}
             actions={<>
-              {user?.role === 'uc_supervisor' && facility.isActive && (
-                <Link to={`/uc/stock-register?facility=${facility.id}`} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>View stock register</Link>
+              {isAdmin && (
+                <Link to={`/super-admin/stock-requests?district=${facility.districtId}&uc=${facility.ucId}&facility=${facility.id}`} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>View stock requests</Link>
+              )}
+              {(isAdmin || user?.role === 'uc_supervisor') && facility.isActive && (
+                <Link to={`${isAdmin ? '/super-admin' : '/uc'}/stock-register?facility=${facility.id}`} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>View stock register</Link>
               )}
               <Badge type={facility.isActive ? 'active' : 'inactive'} />
             </>}

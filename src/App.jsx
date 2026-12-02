@@ -18,6 +18,7 @@ const SuperAdminFacilities  = lazy(() => import('./pages/super-admin/FacilityMan
 const SuperAdminUsers       = lazy(() => import('./pages/super-admin/UserManagement'))
 const SuperAdminAuditLog    = lazy(() => import('./pages/super-admin/AuditLog'))
 const UCManagement          = lazy(() => import('./pages/super-admin/UCManagement'))
+const AdminStockRequests    = lazy(() => import('./pages/super-admin/StockRequests'))
 const UCDetail              = lazy(() => import('./pages/super-admin/UCDetail'))
 
 const DistrictDashboard     = lazy(() => import('./pages/district-supervisor/Dashboard'))
@@ -159,6 +160,8 @@ export default function App() {
                 <Route path="/super-admin/vaccines"         element={<SuperAdminVaccines />} />
                 <Route path="/super-admin/audit-log"        element={<SuperAdminAuditLog />} />
                 <Route path="/super-admin/analytics"       element={<Analytics />} />
+                <Route path="/super-admin/stock-requests"  element={<AdminStockRequests />} />
+                <Route path="/super-admin/stock-register"  element={<StockRegister />} />
                 <Route path="/super-admin/sheet"           element={<Navigate to="/super-admin/dashboard" replace />} />
                 <Route path="/super-admin/guide"           element={<DashboardGuide />} />
 
