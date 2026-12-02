@@ -16,7 +16,11 @@ function RecordSentForm({ req, onClose, onSent }) {
   const [items, setItems] = useState(() =>
     (req.items ?? [])
       .filter((it) => (it.outstandingVials ?? it.requestedVials) > 0)
-      .map((it) => ({ vaccineId: it.vaccineId, vaccineName: it.vaccineName, wanted: it.outstandingVials ?? it.requestedVials, sentVials: it.sentVials != null ? String(it.sentVials) : '' }))
+      .map((it) => {
+        const wanted = it.outstandingVials ?? it.requestedVials
+        // First send prefills what is asked; a correction keeps the round's recorded figure.
+        return { vaccineId: it.vaccineId, vaccineName: it.vaccineName, wanted, sentVials: String(it.sentVials ?? wanted) }
+      })
   )
   const [note, setNote] = useState('')
   const [review, setReview] = useState(null)
