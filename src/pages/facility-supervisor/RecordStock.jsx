@@ -86,7 +86,8 @@ function RecordReceivedForm({ req, onClose, onSubmit, isPending }) {
       .filter(it => (it.outstandingVials ?? it.requestedVials) > 0)
       .map(it => ({
         vaccineId: it.vaccineId, vaccineName: it.vaccineName, sentVials: it.sentVials,
-        receivedVials: it.receivedVials != null ? String(it.receivedVials) : '',
+        // A correction keeps the recorded figure; a first receipt starts from what the UC Supervisor sent.
+        receivedVials: String(it.receivedVials ?? it.sentVials ?? ''),
         batchNo: it.batchNo ?? '', expiryDate: it.expiryDate ?? '', manufacturer: it.manufacturer ?? '',
       }))
   )
